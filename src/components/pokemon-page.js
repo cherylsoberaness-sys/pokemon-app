@@ -1,6 +1,7 @@
 import { html, LitElement } from "lit";
 import { getPokemon } from "../service/pokemon-service.js";
-import "./pokemon-card.js"
+import "./pokemon-card.js";
+import "./pokemon-input.js";
 import { pokemonPageStyles } from "../styles/pokemon-page-styles.js";
 
 export class PokemonPage extends LitElement {
@@ -31,6 +32,17 @@ export class PokemonPage extends LitElement {
             
     }
 
+    async getPokemonByName(event) {
+        try {
+            this.loading = true;
+            this.pokemon = await getPokemon(event.detail.name);
+            this.loading = false;
+        } catch (error) {
+            this.error = error;
+            this.loading = false;
+        }
+    }
+
     renderPokemon() {
         if (this.loading) {
             return html`<p>Cargando pokemones...</p>`
@@ -50,6 +62,7 @@ export class PokemonPage extends LitElement {
                     ¡La Pokébola está lista!<br />
                     Descubre qué Pokémon te espera.
                 </h1>
+                <pokemon-input @search-pokemon=${this.getPokemonByName}></pokemon-input>
                 ${this.renderPokemon()}
                 <button type="button" @click=${this.getRandomPokemon}>Click</button>
             </main> 
